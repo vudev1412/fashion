@@ -15,4 +15,6 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
             "LEFT JOIN FETCH rp.permission " +
             "WHERE r.id = :id")
     Optional<Role> findByIdWithPermissions(@Param("id") Long id);
+
+    Optional<Role> findByName(String name);
 }

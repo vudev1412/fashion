@@ -1,8 +1,8 @@
 package vn.fashion.backend_service.util;
 
 
+import jakarta.annotation.Nullable;
 import jakarta.servlet.http.HttpServletResponse;
-import org.jspecify.annotations.Nullable;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.ServerHttpRequest;

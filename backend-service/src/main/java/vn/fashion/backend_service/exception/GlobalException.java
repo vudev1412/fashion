@@ -2,6 +2,8 @@ package vn.fashion.backend_service.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -9,28 +11,29 @@ import vn.fashion.backend_service.model.response.RestResponse;
 
 import java.nio.file.AccessDeniedException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalException {
 
     // VALIDATION ERROR
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<RestResponse<Object>> handleValidation(MethodArgumentNotValidException ex) {
+    public ResponseEntity<RestResponse<Object>> validationError(MethodArgumentNotValidException methodArgumentNotValidException){
+        BindingResult result = methodArgumentNotValidException.getBindingResult();
+        final List<FieldError> fieldErrors = result.getFieldErrors();
 
-        Map<String, String> errors = new HashMap<>();
-
-        ex.getBindingResult().getFieldErrors().forEach(error ->
-                errors.put(error.getField(), error.getDefaultMessage())
-        );
-
-        RestResponse<Object> res = new RestResponse<>();
+        RestResponse<Object> res = new RestResponse<Object>();
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
-        res.setError("VALIDATION_ERROR");
-        res.setMessage("Validation failed");
-        res.setData(errors);
+        res.setError(methodArgumentNotValidException.getBody().getDetail());
 
-        return ResponseEntity.badRequest().body(res);
+        List<String> errors = fieldErrors.stream()
+                .map(f -> f.getDefaultMessage())
+                .collect(Collectors.toList());
+
+        res.setMessage(errors.size() > 1 ? errors : errors.get(0));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
 
     // NOT FOUND
@@ -76,7 +79,7 @@ public class GlobalException {
         ex.printStackTrace(); // thêm dòng này
         RestResponse<Object> res = new RestResponse<>();
         res.setStatusCode(HttpStatus.INTERNAL_SERVER_ERROR.value());
-        res.setError("INTERNAL_SERVER_ERROR");
+        res.setError("Exception occurs...");
         res.setMessage(ex.getMessage()); // đổi tạm để xem lỗi thật
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(res);
     }

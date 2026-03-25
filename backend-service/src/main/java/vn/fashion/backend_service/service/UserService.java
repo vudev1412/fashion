@@ -4,6 +4,7 @@ import vn.fashion.backend_service.model.User;
 import vn.fashion.backend_service.model.request.UserRequest;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UserService {
 
@@ -16,4 +17,8 @@ public interface UserService {
     User updateUser(Long id, User user);
 
     void deleteUser(Long id);
+
+    Optional<User> getUserByUserName(String username);
+
+    User handleGetUserByUsername(String email);
 }

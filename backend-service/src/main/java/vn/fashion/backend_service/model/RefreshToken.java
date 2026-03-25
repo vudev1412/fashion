@@ -19,6 +19,7 @@ public class RefreshToken {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(columnDefinition = "TEXT")
     private String tokenHash;
     private String deviceInfo;
     private Boolean isRevoked;

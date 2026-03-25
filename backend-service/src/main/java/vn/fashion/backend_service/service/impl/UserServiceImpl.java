@@ -14,6 +14,7 @@ import vn.fashion.backend_service.service.UserService;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -77,5 +78,15 @@ public class UserServiceImpl implements UserService {
     public void deleteUser(Long id) {
         User user = getUserById(id);
         userRepository.delete(user);
+    }
+
+    @Override
+    public Optional<User> getUserByUserName(String username) {
+        return userRepository.findByEmail(username);
+    }
+
+    @Override
+    public User handleGetUserByUsername(String email) {
+        return null;
     }
 }
